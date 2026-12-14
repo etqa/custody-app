@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة العهد</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#2457d6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<style>
+:root{--a:#2457d6;--bg:#f1f4f9;--c:#fff;--t:#14202e;--m:#5b6779;--b:#e0e6ef;--ok:#0f8a4f;--wr:#b86e00;--no:#c62b2b;--sb:#0d1a2b;--r:16px}
+[data-th=dark]{--bg:#0b1119;--c:#141c27;--t:#e9eef6;--m:#8f9cb0;--b:#243040;--ok:#3ddc84;--wr:#ffb84d;--no:#ff7b7b;--sb:#080d14}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:Cairo,"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--t);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:flex;min-height:100%;padding-top:env(safe-area-inset-top,0px)}
+nav{width:112px;flex:none;background:var(--sb);color:#c3cddc;display:flex;flex-direction:column;gap:14px;padding:16px 10px;position:sticky;top:0;height:100vh}
+.br{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:1.3;padding:4px 0 12px;border-bottom:1px solid #ffffff1a}
+.lg{width:42px;height:42px;border-radius:13px;background:var(--a);color:#fff;display:grid;place-items:center;flex:none}
+.nl{display:flex;flex-direction:column;gap:4px;overflow:auto}
+nav .nl button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:inherit;padding:12px 4px;border-radius:14px;font-weight:500;font-size:13px;line-height:1.3;text-align:center}nav .nl svg{width:24px;height:24px}
+nav .nl button:hover{background:#ffffff14}nav .nl button.on{background:var(--a);color:#fff;font-weight:700}
+.ft{margin-top:auto;font-size:11px;color:#7e8ca1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;min-width:0;padding:clamp(16px,3vw,36px)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+h1{font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.3}.m{color:var(--m);font-size:14px}
+.pb{display:inline-flex;align-items:center;gap:8px;background:var(--a);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:700;box-shadow:0 8px 18px -10px var(--a)}
+.gh{background:none;border:1.5px solid var(--b);border-radius:12px;padding:10px 18px;font-weight:600;margin:4px 0}.gh.r{border-color:var(--no);color:var(--no)}
+input,select,textarea{background:var(--c);border:1.5px solid var(--b);border-radius:12px;padding:11px 14px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.tb{margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.chips button{flex:none;border:1.5px solid var(--b);background:var(--c);border-radius:999px;padding:5px 16px;font-weight:600;color:var(--m)}.chips .on{background:var(--a);border-color:var(--a);color:#fff}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.cd{background:var(--c);border:1px solid var(--b);border-inline-start:5px solid var(--b);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden}
+.cd[hidden]{display:none}.cd.ok{border-inline-start-color:var(--ok)}.cd.wr{border-inline-start-color:var(--wr)}.cd.no{border-inline-start-color:var(--no)}
+.ch{display:flex;gap:12px;align-items:center;padding:16px 16px 10px}
+.av,.pic{width:48px;height:48px;border-radius:14px;flex:none;background:color-mix(in srgb,var(--a) 12%,var(--c));color:var(--a);display:grid;place-items:center;font-weight:800;font-size:20px;object-fit:cover}
+.ct{flex:1;min-width:0}.ct h3{font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.sb{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}.tg{background:var(--bg);border-radius:8px;padding:0 9px;font-size:12.5px;color:var(--m);font-weight:600}
+.cb{padding:2px 16px 14px;display:grid;gap:7px;flex:1;align-content:start}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px}.kv span{color:var(--m)}.kv b{font-weight:600;text-align:end}
+.cp{display:flex;gap:6px;flex-wrap:wrap}.cp span{background:var(--bg);border-radius:8px;padding:1px 10px;font-size:13px;color:var(--m)}.cp b{color:var(--t);font-weight:600}
+.pg{height:6px;background:var(--b);border-radius:6px;overflow:hidden}.pg i{display:block;height:100%;background:var(--a)}.pg.no i{background:var(--no)}
+.ca{display:flex;gap:2px;border-top:1px solid var(--b);padding:6px 8px;background:color-mix(in srgb,var(--bg) 55%,var(--c))}
+.ca button{background:none;border:0;padding:6px 12px;border-radius:9px;font-weight:600;font-size:14px;color:var(--a)}.ca .d{color:var(--no);margin-inline-start:auto}.ca .rt2{background:var(--a);color:#fff}
+.bd{padding:1px 11px;border-radius:999px;font-size:12.5px;font-weight:700;border:1.5px solid currentColor;white-space:nowrap}.bd.ok{color:var(--ok)}.bd.wr{color:var(--wr)}.bd.no{color:var(--no)}
+.em{grid-column:1/-1;display:grid;gap:14px;justify-items:center;text-align:center;padding:48px 16px;color:var(--m);background:var(--c);border:1.5px dashed var(--b);border-radius:var(--r)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.tile{display:flex;gap:14px;align-items:center;background:var(--c);border:1px solid var(--b);border-radius:var(--r);padding:16px}
+.tile b{display:block;font-size:28px;font-weight:800;line-height:1.1}.tile div span{color:var(--m);font-size:14px}
+.ti{width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--a) 12%,var(--c));color:var(--a);display:grid;place-items:center;flex:none}
+.tile.no .ti{background:color-mix(in srgb,var(--no) 13%,var(--c));color:var(--no)}.tile.no b{color:var(--no)}
+.gr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
+.pn{background:var(--c);border:1px solid var(--b);border-radius:var(--r);padding:8px 18px 10px;margin-bottom:16px}.gr2 .pn{margin:0}
+.pn h3{margin:12px 0 4px;font-size:16px;font-weight:700}
+.pn p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--b)}.pn h3+p{border-top:0}
+.ov{position:fixed;inset:0;background:#0a111c99;backdrop-filter:blur(3px);display:grid;place-items:center;z-index:20;padding:16px}
+.md{background:var(--c);border-radius:22px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.md header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--b);font-weight:800;font-size:18px}
+.md header button{border:0;background:var(--bg);width:34px;height:34px;border-radius:10px;font-size:20px}
+.md form{padding:18px 20px;display:grid;gap:14px;overflow:auto}
+.md footer{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--b)}.md footer .pb{flex:1;justify-content:center}.md footer .gh{margin:0}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--m);font-weight:600}.f input,.f select,.f textarea{color:var(--t);font-weight:400}
+.ar{display:grid;grid-template-columns:1fr 70px auto 32px;gap:6px;align-items:center;margin-bottom:6px}.ar input[type=checkbox]{width:auto}
+.su{max-width:440px;margin:12vh auto;text-align:center;display:grid;gap:10px;padding:28px;background:var(--c);border:1px solid var(--b);border-radius:22px}
+#tt{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#0d1a2b;color:#fff;padding:10px 20px;border-radius:12px;z-index:40;font-weight:600}
+#sp{position:fixed;inset:0;background:var(--a);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;z-index:50;transition:opacity .4s}
+#sp .ld{width:140px;height:4px;background:#fff4;border-radius:4px;overflow:hidden}#sp i{display:block;height:100%;width:40%;background:#fff;animation:l 1s infinite alternate}@keyframes l{to{margin-inline-start:60%}}
+#pr{display:none}.rt{width:100%;border-collapse:collapse;margin-bottom:10px}.rt th,.rt td{border:1px solid #888;padding:6px 10px;text-align:start}.rt th{background:#eee;width:32%}
+@media print{body>*:not(#pr){display:none!important}#pr{display:block;color:#000;background:#fff;font-size:14px}body{background:#fff}}
+
+[data-th=dark]{color-scheme:dark}
+.ov{animation:fd .18s}.md{width:min(700px,100%);box-shadow:0 30px 80px -20px #000a;animation:pp .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes fd{from{opacity:0}}@keyframes pp{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.md header{justify-content:flex-start;gap:14px;padding:18px 22px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 15%,var(--c)),var(--c) 70%)}
+.md header button{margin-inline-start:auto}
+.mi{width:44px;height:44px;border-radius:14px;background:var(--a);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 8px 18px -8px var(--a)}
+.mt{display:grid;line-height:1.3}.mt b{font-size:19px;font-weight:800}.mt span{font-size:13px;color:var(--m);font-weight:500}
+.md form{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;padding:20px 22px;scrollbar-width:thin}
+.f.w,.sc{grid-column:1/-1}#xf{display:contents}
+.sc{font-size:13px;font-weight:800;color:var(--a);display:flex;align-items:center;gap:10px;margin-top:4px}.sc::after{content:"";flex:1;height:1px;background:var(--b)}
+.f>span{color:var(--t);font-weight:700;font-size:13.5px}.rq{color:var(--no);font-style:normal}
+.md input,.md select,.md textarea{background-color:var(--bg);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;transition:border-color .15s,background-color .15s}
+.md input:focus,.md select:focus,.md textarea:focus{background-color:var(--c);border-color:var(--a);outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 16%,transparent)}
+.md select{appearance:none;padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238896a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center}
+.md input[type=file]{padding:10px;border:1.5px dashed var(--b);background:transparent}
+.md input[type=file]::file-selector-button{margin-inline-end:12px;border:0;border-radius:9px;padding:7px 14px;background:var(--a);color:#fff;font-weight:600;cursor:pointer}
+.md .f>.gh{border-style:dashed;color:var(--a);border-color:color-mix(in srgb,var(--a) 40%,var(--b));margin:0}
+.ar{background:var(--bg);border-radius:12px;padding:8px;grid-template-columns:1fr 78px auto 34px}.ar input{background-color:var(--c)}
+.md footer{padding:14px 22px;gap:12px}
+.cd.ok .av{background:color-mix(in srgb,var(--ok) 14%,var(--c));color:var(--ok)}.cd.wr .av{background:color-mix(in srgb,var(--wr) 14%,var(--c));color:var(--wr)}.cd.no .av{background:color-mix(in srgb,var(--no) 14%,var(--c));color:var(--no)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;color:#fff;border-radius:24px;padding:clamp(20px,3vw,32px);margin-bottom:18px;background:radial-gradient(circle at 12% 0%,#ffffff26,transparent 45%),radial-gradient(circle at 95% 100%,#ffffff1a,transparent 40%),linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 45%,#0d1a2b))}
+.hero>div:first-child>span{opacity:.85;font-size:14px}.hero h1{color:#fff;margin:2px 0 4px}.hero p{opacity:.92;font-size:15px}
+.qa{display:flex;gap:8px;flex-wrap:wrap}.qa button{background:#ffffff26;border:1px solid #ffffff40;color:#fff;border-radius:12px;padding:9px 16px;font-weight:700;display:inline-flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}.qa button:hover{background:#ffffff40}
+.kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+.kp{--k:#6366f1;position:relative;overflow:hidden;text-align:start;display:grid;gap:2px;padding:18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--k) 28%,var(--b));background:linear-gradient(160deg,color-mix(in srgb,var(--k) 15%,var(--c)),var(--c) 72%);transition:transform .15s}
+.kp:hover{transform:translateY(-3px)}.kp::after{content:"";position:absolute;inset-inline-end:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:var(--k);opacity:.1}
+.kp b{font-size:34px;font-weight:800;line-height:1.1;margin-top:10px}.kp>span:last-child{color:var(--m);font-weight:600;font-size:14px}
+.ki{width:42px;height:42px;border-radius:13px;background:var(--k);color:#fff;display:grid;place-items:center;box-shadow:0 8px 16px -8px var(--k)}
+.dt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--k);margin-inline-end:8px}
+.dn{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}
+.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;flex:none}.ring>div{width:96px;height:96px;border-radius:50%;background:var(--c);display:grid;place-content:center;text-align:center;line-height:1.2}.ring b{font-size:26px;font-weight:800}.ring span{font-size:12px;color:var(--m)}
+.dn ul{list-style:none;padding:0;display:grid;gap:8px;flex:1;min-width:130px}.dn li{display:flex;align-items:center;gap:8px;font-size:14px}.dn li i{width:10px;height:10px;border-radius:3px}.dn li b{margin-inline-start:auto}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--b)}.pn h3+.li{border-top:0}.li>div{flex:1;min-width:0;display:grid;line-height:1.35}.li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av.sm{width:38px;height:38px;border-radius:11px;font-size:16px}
+.dc{font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,currentColor 12%,transparent)}.dc.ok{color:var(--ok)}.dc.wr{color:var(--wr)}.dc.no{color:var(--no)}
+@media(max-width:560px){.md form{grid-template-columns:1fr}.hero{align-items:flex-start}}
+
+.pk select{display:none}
+.pkb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background-color:var(--bg);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;font-weight:500;text-align:start;color:var(--t)}
+.pkb svg{width:18px;height:18px;color:var(--m);flex:none}.pkb .ph0{color:var(--m)}.pkb:hover{border-color:var(--b)}
+.pkb:focus-visible{border-color:var(--a);outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 16%,transparent)}
+.pv{z-index:30}.pm{width:min(440px,100%)}.pm .mt b{font-size:18px}
+.ps{display:flex;gap:10px;padding:14px 18px;border-bottom:1px solid var(--b)}.ps input{flex:1;min-width:0}.ps .pb{padding:10px 16px;box-shadow:none}
+.pl{list-style:none;padding:0;overflow:auto;min-height:0;flex:1}
+.pl li{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 52px;border-bottom:1px solid var(--b);font-weight:600;cursor:pointer}
+.pl li:last-child{border-bottom:0}.pl li:hover{background:var(--bg)}.pl li.on{background:color-mix(in srgb,var(--a) 10%,var(--c));color:var(--a)}
+.pl li i{position:absolute;inset-inline-start:18px;font-style:normal;font-size:12.5px;color:var(--m);font-weight:600}
+.pl li svg{position:absolute;inset-inline-end:16px;width:20px;height:20px}
+.pl .em0{color:var(--m);cursor:default;font-weight:500}.pl .em0:hover{background:none}
+.pg2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--b)}
+.pg2 .gh{margin:0;padding:7px 16px}.pg2 .gh:disabled{opacity:.4;cursor:default}.pg2 span{color:var(--m);font-weight:600;font-size:14px}
+[hidden]{display:none!important}
+@media(min-width:1400px){nav{width:128px}nav .nl button{font-size:14px}}
+@media(max-width:800px){#app{flex-direction:column}
+nav{position:fixed;inset:auto 0 0 0;width:auto;height:auto;flex-direction:row;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:10;border-top:1px solid #ffffff1f}
+.br,.ft{display:none}.nl{flex-direction:row;flex:1;gap:2px}nav .nl svg{width:22px;height:22px}nav .nl button{padding:7px 4px;font-size:11.5px}nav .nl button{flex:1;min-width:66px;font-size:11.5px}
+main{padding:16px 14px 100px}.ov{place-items:end center;padding:0}.md{width:100%;max-height:94vh;border-radius:22px 22px 0 0}}
+@media(prefers-reduced-motion:reduce){#sp i{animation:none}}
+</style></head><body>
+<div id="sp"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12M7 21v-6h10v6M7 18h10"/></svg><b style="font-size:22px">إدارة العهد</b><div class="ld"><i></i></div></div>
+<div id="app"></div><div id="pr"></div>
+<script>
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+let SQL,db,fh,cur='dash',catF='',stF='',S=JSON.parse(localStorage.cmS||'{}');
+const idb=(m,k,v)=>new Promise((ok,er)=>{const o=indexedDB.open('cm',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>er(o.error);o.onsuccess=()=>{const s=o.result.transaction('k','readwrite').objectStore('k');const r=m==='get'?s.get(k):m==='del'?s.delete(k):s.put(v,k);r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)}});
+const toast=m=>{const t=document.createElement('div');t.id='tt';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const NV=[['dash','الرئيسية','M3 11l9-8 9 8M5 10v10h14V10'],['garages','الجراجات','M3 21V9l9-5 9 5v12M7 21v-6h10v6'],['items','العهد','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['categories','التصنيفات','M20 12l-8 8-9-9V3h8zM7.5 7.5h.01'],['drivers','السائقون','M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8'],['custodies','التسليم','M21 2l-2 2m-7.6 7.6a5 5 0 11-7 7 5 5 0 017-7zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3'],['set','الإعدادات','M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6']];
+const ST={g:['متاح','ممتلئ','صيانة','مغلق'],i:['متاح','في العهدة','صيانة','خارج الخدمة'],d:['نشط','موقوف'],c:['سارية','معادة']};
+const E={
+garages:{t:'الجراجات / الهناقر',s:'جراج',c:['name','number','location','capacity','status'],f:[['name','الاسم','text',1],['number','الرقم','text'],['location','الموقع','text'],['capacity','السعة','number'],['status','الحالة','sel',0,ST.g],['notes','ملاحظات','area']]},
+items:{t:'العهد',s:'عهدة',c:['category_id','name','code','garage_id','status'],f:[['category_id','التصنيف','ref',1,'categories'],['name','الاسم','text',1],['code','الرمز / الرقم','text'],['garage_id','الجراج','ref',0,'garages'],['status','الحالة','sel',0,ST.i],['notes','ملاحظات','area']]},
+categories:{t:'التصنيفات',s:'تصنيف',c:['name','fields'],f:[['name','اسم التصنيف','text',1],['fields','الحقول المخصصة (حقل في كل سطر)','area']]},
+drivers:{t:'السائقون',s:'سائق',c:['name','phone','id_no','license_no','status'],f:[['name','الاسم','text',1],['phone','الهاتف','tel'],['id_no','رقم الهوية','text'],['license_no','رقم الرخصة','text'],['status','الحالة','sel',0,ST.d],['notes','ملاحظات','area']]},
+custodies:{t:'التسليم والعهدة',s:'تسليم',c:['item_id','driver_id','entity','due_date','status'],f:[['item_id','العهدة','ref',1,'items'],['driver_id','السائق','ref',1,'drivers'],['entity','الجهة','text'],['start_date','تاريخ التسليم','date',1],['due_date','موعد الإعادة','date'],['return_date','تاريخ الإعادة الفعلي','date'],['status','الحالة','sel',0,ST.c],['garage_status','حالة الجراج / الهنقر','text'],['notes','ملاحظات','area']]}};
+const SCHEMA=`CREATE TABLE IF NOT EXISTS garages(id INTEGER PRIMARY KEY,name TEXT,number TEXT,location TEXT,capacity INT,status TEXT,notes TEXT);
+CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY,name TEXT,fields TEXT);
+CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY,category_id INT,name TEXT,code TEXT,garage_id INT,status TEXT,data TEXT,notes TEXT);
+CREATE TABLE IF NOT EXISTS drivers(id INTEGER PRIMARY KEY,name TEXT,phone TEXT,id_no TEXT,license_no TEXT,status TEXT,notes TEXT);
+CREATE TABLE IF NOT EXISTS custodies(id INTEGER PRIMARY KEY,item_id INT,driver_id INT,entity TEXT,start_date TEXT,due_date TEXT,return_date TEXT,status TEXT,garage_status TEXT,notes TEXT);
+CREATE TABLE IF NOT EXISTS accessories(id INTEGER PRIMARY KEY,custody_id INT,name TEXT,qty INT,returned INT DEFAULT 0);`;
+const q=(s,p=[])=>{const st=db.prepare(s);st.bind(p);const r=[];while(st.step())r.push(st.getAsObject());st.free();return r};
+let tm;const persist=()=>{clearTimeout(tm);tm=setTimeout(save,300)};
+const run=(s,p=[])=>{db.run(s,p);persist()};
+async function save(){const d=db.export();try{if(fh){const w=await fh.createWritable();await w.write(d);await w.close()}else await idb('put','db',d)}catch(e){toast('تعذر الحفظ: '+e.message)}}
+const lab=(t,id)=>id?(q(`select name from ${t} where id=?`,[id])[0]||{}).name||'—':'—';
+const bd=s=>`<span class="bd ${/متاح|نشط|معاد/.test(s)?'ok':/متأخر|خارج|موقوف|مغلق/.test(s)?'no':'wr'}">${esc(s)}</span>`;
+const cst=r=>r.status==='سارية'&&r.due_date&&r.due_date<today()?'متأخرة':r.status;
+function theme(){document.documentElement.dataset.th=S.th||'light';document.documentElement.style.setProperty('--a',S.a||'#2457d6')}
+/* ---------- storage setup ---------- */
+const TY=[{description:'SQLite',accept:{'application/x-sqlite3':['.sqlite','.db']}}];
+function setup(){const fs='showSaveFilePicker' in window;$('#app').innerHTML=`<div class="su"><h1>إعداد قاعدة البيانات</h1><p class="m">اختر مكان حفظ ملف قاعدة البيانات (SQLite) على جهازك. يعمل التطبيق عليها محلياً.</p>${fs?`<button class="pb" onclick="mk()">إنشاء قاعدة بيانات جديدة</button><button class="gh" onclick="op()">فتح قاعدة موجودة</button>`:''}<button class="gh" onclick="lo()">استخدام التخزين الداخلي للمتصفح</button>${fs?'':'<p class="m">هذا المتصفح لا يدعم اختيار مكان الحفظ، فتُحفظ البيانات داخل المتصفح مع التصدير والاستيراد من الإعدادات.</p>'}</div>`}
+const init=()=>{db.exec(SCHEMA);['items','custodies'].forEach(t=>{try{db.run(`ALTER TABLE ${t} ADD COLUMN photo TEXT`)}catch(e){}});if(!q('select 1 from categories limit 1').length){db.run("insert into categories(name,fields) values('سيارات','رقم اللوحة\nاللون\nالموديل\nرقم الهيكل'),('مواد غذائية','الكمية\nالوحدة\nتاريخ الانتهاء')")}};
+async function mk(){try{fh=await showSaveFilePicker({suggestedName:'custody.sqlite',types:TY});db=new SQL.Database();init();await idb('put','fh',fh);await save();start()}catch(e){if(e.name!=='AbortError')toast(e.message)}}
+async function op(){try{[fh]=await showOpenFilePicker({types:TY});if(await fh.requestPermission({mode:'readwrite'})!=='granted')return toast('لم يُمنح الإذن');await idb('put','fh',fh);await openFH()}catch(e){if(e.name!=='AbortError')toast(e.message)}}
+async function openFH(){try{const b=new Uint8Array(await(await fh.getFile()).arrayBuffer());db=b.length?new SQL.Database(b):new SQL.Database();init();if(!b.length)await save();start()}catch(e){toast('تعذر فتح الملف');setup()}}
+async function lo(){fh=null;await idb('del','fh');const b=await idb('get','db');db=b?new SQL.Database(b):new SQL.Database();init();await save();start()}
+async function boot(){try{SQL=await initSqlJs({locateFile:f=>CDN+f})}catch(e){$('#app').innerHTML='<div class="su"><h1>تعذر تحميل محرك SQLite</h1><p class="m">افتح التطبيق مرة واحدة مع اتصال بالإنترنت ليُخزَّن للعمل دون اتصال.</p></div>';return}
+const h=await idb('get','fh').catch(()=>0);
+if(h){fh=h;if(await h.queryPermission({mode:'readwrite'})==='granted')return openFH();
+$('#app').innerHTML='<div class="su"><h1>مرحباً بعودتك</h1><p class="m">اسمح بالوصول إلى ملف قاعدة البيانات للمتابعة.</p><button class="pb" id="gb">متابعة</button><button class="gh" onclick="setup()">تغيير قاعدة البيانات</button></div>';
+$('#gb').onclick=async()=>{await h.requestPermission({mode:'readwrite'})==='granted'?openFH():toast('لم يُمنح الإذن')};return}
+const b=await idb('get','db').catch(()=>0);if(b){db=new SQL.Database(b);init();start()}else setup()}
+/* ---------- UI ---------- */
+function start(){$('#app').innerHTML=`<nav><div class="br"><div class="lg">${ic(NV[1][2])}</div><b>إدارة العهد</b></div><div class="nl">${NV.map(n=>`<button data-k="${n[0]}" onclick="go('${n[0]}')">${ic(n[2])}<span>${n[1]}</span></button>`).join('')}</div><div class="ft">${fh?'ملف: '+esc(fh.name):'تخزين المتصفح'}</div></nav><main id="mn"></main>`;go(cur)}
+function go(k){cur=k;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));k==='dash'?dash():k==='set'?sets():list(k);scrollTo(0,0)}
+const render=()=>go(cur);
+const lbl=(en,k)=>E[en].f.find(x=>x[0]===k)[1];
+function cell(en,k,r){const f=E[en].f.find(x=>x[0]===k);let v=r[k];if(f[2]==='ref')return esc(lab(f[4],v));if(k==='status')return bd(en==='custodies'?cst(r):v||'—');if(f[2]==='area')return esc(String(v||'').replace(/\n/g,'، '))||'—';return (k==='name'&&r.photo?`<img class="th" alt="" src="${r.photo}">`:'')+(esc(v)||'—')}
+const kv=(l,v)=>v?`<div class="kv"><span>${l}</span><b>${esc(v)}</b></div>`:'';
+const dd=x=>Math.round((new Date(x)-new Date(today()))/864e5);
+const ico=k=>ic(NV.find(n=>n[0]===k)[2]);
+const CD={
+garages:r=>{const n=q('select count(*) c from items where garage_id=?',[r.id])[0].c,p=r.capacity?Math.min(100,Math.round(n/r.capacity*100)):0;
+return{h:r.name,s:r.number?`<span class="tg">رقم ${esc(r.number)}</span>`:'',st:r.status,av:ico('garages'),b:kv('الموقع',r.location)+kv('الإشغال',r.capacity?`${n} من ${r.capacity}`:n+' عهدة')+(r.capacity?`<div class="pg ${p>=100?'no':''}"><i style="width:${p}%"></i></div>`:'')+kv('ملاحظات',r.notes)}},
+items:r=>{const d=r.data?JSON.parse(r.data):{};
+return{h:r.name,s:`<span class="tg">${esc(lab('categories',r.category_id))}</span>`+(r.code?`<span class="tg">${esc(r.code)}</span>`:''),st:r.status,ph:r.photo,av:ico('items'),b:kv('الجراج',lab('garages',r.garage_id))+`<div class="cp">${Object.entries(d).filter(x=>x[1]).map(x=>`<span>${esc(x[0])}: <b>${esc(x[1])}</b></span>`).join('')}</div>`+kv('ملاحظات',r.notes)}},
+categories:r=>({h:r.name,av:ico('categories'),b:kv('عدد العهد',q('select count(*) c from items where category_id=?',[r.id])[0].c)+`<div class="cp">${(r.fields||'').split('\n').filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`}),
+drivers:r=>({h:r.name,st:r.status,av:esc((r.name||'؟')[0]),b:(r.phone?`<div class="kv"><span>الهاتف</span><b><a href="tel:${esc(r.phone)}" style="color:var(--a)">${esc(r.phone)}</a></b></div>`:'')+kv('رقم الهوية',r.id_no)+kv('رقم الرخصة',r.license_no)+kv('عهد سارية',q("select count(*) c from custodies where driver_id=? and status='سارية'",[r.id])[0].c)+kv('ملاحظات',r.notes)}),
+custodies:r=>{const s=cst(r),d=r.due_date?dd(r.due_date):null,ac=q('select returned from accessories where custody_id=?',[r.id]),open=ac.filter(a=>!a.returned).length,act=r.status==='سارية';
+let pct=0;if(r.due_date&&r.start_date){const a=new Date(r.start_date),b=new Date(r.due_date);pct=Math.max(0,Math.min(100,(new Date(today())-a)/((b-a)||1)*100))}
+const dl=!act?(r.return_date?'أُعيدت بتاريخ '+esc(r.return_date):''):d==null?'':d<0?`متأخرة ${-d} يوم`:d===0?'تُعاد اليوم':`متبقي ${d} يوم`;
+return{h:lab('items',r.item_id),s:`<span class="tg">${esc(lab('drivers',r.driver_id))}</span>`+(r.entity?`<span class="tg">${esc(r.entity)}</span>`:''),st:s,av:ico('custodies'),b:kv('التسليم',r.start_date)+kv('الإعادة المتوقعة',r.due_date)+(act&&r.due_date?`<div class="pg ${s==='متأخرة'?'no':''}"><i style="width:${pct}%"></i></div>`:'')+(dl?`<div class="m">${dl}</div>`:'')+kv('حالة الجراج',r.garage_status)+(ac.length?kv('الملحقات',ac.length+(open&&!act?` (${open} لم تُعَد)`:'')):'')}}};
+const acts=(en,r)=>`<footer class="ca">${en==='custodies'&&r.status==='سارية'?`<button class="rt2" onclick="openForm('custodies',${r.id},{status:'معادة',return_date:'${today()}'})">إرجاع</button>`:''}${en==='custodies'?`<button onclick="printRec(${r.id})">طباعة</button>`:''}<button onclick="openForm('${en}',${r.id})">تعديل</button><button class="d" onclick="del('${en}',${r.id})">حذف</button></footer>`;
+const card=(en,r)=>{const c=CD[en](r),tn=!c.st?'':/متاح|نشط|معاد/.test(c.st)?'ok':/متأخر|خارج|موقوف|مغلق/.test(c.st)?'no':'wr';
+return `<article class="cd ${tn}"><div class="ch">${c.ph?`<img class="pic" alt="" src="${c.ph}">`:`<div class="av">${c.av}</div>`}<div class="ct"><h3>${esc(c.h)}</h3><div class="sb">${c.s||''}</div></div>${c.st?bd(c.st):''}</div><div class="cb">${c.b}</div>${acts(en,r)}</article>`};
+const chp=(a,cur,v)=>`<div class="chips">${a.map(([k,l])=>`<button class="${cur==k?'on':''}" onclick="${v}='${k}';render()">${esc(l)}</button>`).join('')}</div>`;
+function list(en){const e=E[en];let rows=q(`select * from ${en} order by id desc`);
+if(en==='items'&&catF)rows=rows.filter(r=>r.category_id==catF);
+if(en==='custodies'&&stF)rows=rows.filter(r=>cst(r)===stF);
+const ch=en==='items'?chp([['','الكل'],...q('select * from categories').map(c=>[c.id,c.name])],catF,'catF'):en==='custodies'?chp([['','الكل'],['سارية','سارية'],['متأخرة','متأخرة'],['معادة','معادة']],stF,'stF'):'';
+$('#mn').innerHTML=`<header class="hd"><div><h1>${e.t}</h1><span class="m">${rows.length} سجل</span></div><button class="pb" onclick="openForm('${en}')">${ic('M12 5v14M5 12h14')} إضافة ${e.s}</button></header><div class="tb"><input id="sr" type="search" placeholder="ابحث..."></div>${ch}<section class="gr">${rows.map(r=>card(en,r)).join('')||`<div class="em"><span>لا توجد سجلات بعد.</span><button class="pb" onclick="openForm('${en}')">إضافة ${e.s} الأولى</button></div>`}</section>`;
+$('#sr').oninput=ev=>{const v=ev.target.value;document.querySelectorAll('.cd').forEach(c=>c.hidden=!c.textContent.includes(v))}}
+function dash(){const n=t=>q(`select count(*) c from ${t}`)[0].c,t=today(),wk=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+const act=q("select * from custodies where status='سارية'"),late=act.filter(r=>r.due_date&&r.due_date<t),soon=act.filter(r=>r.due_date&&r.due_date>=t&&r.due_date<=wk),rec=q('select * from custodies order by id desc limit 5');
+const K=(l,v,g,i,c)=>`<button class="kp" style="--k:${c}" onclick="${g}"><span class="ki">${i}</span><b>${v}</b><span>${l}</span></button>`;
+const dcs=r=>{const d=dd(r.due_date);return `<span class="dc ${d<0?'no':d<=2?'wr':'ok'}">${d<0?`متأخرة ${-d} يوم`:d===0?'اليوم':`بعد ${d} يوم`}</span>`};
+const li=(r,tail)=>`<div class="li"><span class="av sm">${ico('custodies')}</span><div><b>${esc(lab('items',r.item_id))}</b><span class="m">${esc(lab('drivers',r.driver_id))}${r.entity?' - '+esc(r.entity):''}</span></div>${tail}</div>`;
+const P=(h,c,b)=>`<div class="pn"><h3><i class="dt" style="--k:${c}"></i>${h}</h3>${b}</div>`;
+const SC=[['متاح','#16a34a'],['في العهدة','#6366f1'],['صيانة','#f59e0b'],['خارج الخدمة','#ef4444']],cnt=SC.map(x=>q('select count(*) c from items where status=?',[x[0]])[0].c),tot=cnt.reduce((a,b)=>a+b,0);
+let sum=0;const cg=tot?SC.map((x,i)=>{const a=sum/tot*100;sum+=cnt[i];return `${x[1]} ${a}% ${sum/tot*100}%`}).join(','):'var(--b) 0 100%';
+const donut=`<div class="dn"><div class="ring" style="background:conic-gradient(${cg})"><div><b>${tot}</b><span>عهدة</span></div></div><ul>${SC.map((x,i)=>`<li><i style="background:${x[1]}"></i>${x[0]}<b>${cnt[i]}</b></li>`).join('')}</ul></div>`;
+const gs=q('select * from garages').map(g=>{const c=q('select count(*) c from items where garage_id=?',[g.id])[0].c,p=g.capacity?Math.min(100,c/g.capacity*100):0;return `<p style="display:grid;gap:6px"><span style="display:flex;justify-content:space-between"><b>${esc(g.name)}</b><span class="m">${c}${g.capacity?' / '+g.capacity:''}</span></span>${g.capacity?`<span class="pg ${p>=100?'no':''}"><i style="width:${p}%"></i></span>`:''}</p>`}).join('');
+const msg=(late.length?`لديك ${late.length} عهدة متأخرة عن موعد الإعادة`:'لا توجد عهد متأخرة اليوم')+`، و${act.length} عهدة سارية.`;
+$('#mn').innerHTML=`<section class="hero"><div><span>${new Date().toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><h1>لوحة التحكم</h1><p>${msg}</p></div><div class="qa"><button onclick="go('custodies');openForm('custodies')">${ic('M12 5v14M5 12h14')} تسليم جديد</button><button onclick="go('items');openForm('items')">+ عهدة</button><button onclick="go('drivers');openForm('drivers')">+ سائق</button><button onclick="go('garages');openForm('garages')">+ جراج</button></div></section>
+<section class="kps">${K('الجراجات',n('garages'),"go('garages')",ico('garages'),'#0ea5e9')}${K('العهد',n('items'),"go('items')",ico('items'),'#6366f1')}${K('السائقون',n('drivers'),"go('drivers')",ico('drivers'),'#14b8a6')}${K('عهد سارية',act.length,"stF='سارية';go('custodies')",ico('custodies'),'#f59e0b')}${K('متأخرة',late.length,"stF='متأخرة';go('custodies')",ic('M12 8v4l3 2M12 22a10 10 0 100-20 10 10 0 000 20'),'#ef4444')}</section>
+<section class="gr2">${P('حالة العهد','#6366f1',donut)}${P('إشغال الجراجات','#0ea5e9',gs||'<p class="m">لم تُضف جراجات بعد.</p>')}${P('متأخرة عن موعد الإعادة','#ef4444',late.map(r=>li(r,dcs(r))).join('')||'<p class="m">لا توجد عهد متأخرة.</p>')}${P('تُعاد خلال 7 أيام','#f59e0b',soon.map(r=>li(r,dcs(r))).join('')||'<p class="m">لا توجد مواعيد قريبة.</p>')}${P('آخر التسليمات','#14b8a6',rec.map(r=>li(r,bd(cst(r)))).join('')||'<p class="m">لا توجد تسليمات بعد.</p>')}</section>`}
+function sets(){$('#mn').innerHTML=`<h1>الإعدادات</h1><div class="pn"><h3>المظهر</h3><p><span>الوضع</span><select id="th" style="width:auto"><option value="light">فاتح</option><option value="dark">داكن</option></select></p><p><span>اللون الرئيسي</span><input id="ac" type="color" value="${S.a||'#2457d6'}" style="width:60px;padding:2px"></p></div><div class="pn"><h3>قاعدة البيانات</h3><p><span>موضع الحفظ</span><span class="m">${fh?'ملف على الجهاز: '+esc(fh.name):'تخزين داخلي في المتصفح'}</span></p><p><button class="gh" onclick="exp()">تنزيل نسخة احتياطية</button><button class="gh" onclick="$('#im').click()">استيراد قاعدة</button><button class="gh" onclick="setup()">تغيير مكان الحفظ</button></p><input id="im" type="file" accept=".sqlite,.db" hidden></div>`;
+$('#th').value=S.th||'light';$('#th').onchange=e=>{S.th=e.target.value;localStorage.cmS=JSON.stringify(S);theme()};$('#ac').oninput=e=>{S.a=e.target.value;localStorage.cmS=JSON.stringify(S);theme()};
+$('#im').onchange=async e=>{const f=e.target.files[0];if(f&&confirm('سيتم استبدال البيانات الحالية. متابعة؟')){db=new SQL.Database(new Uint8Array(await f.arrayBuffer()));init();await save();toast('تم الاستيراد');go('dash')}}}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([db.export()]));a.download='custody-'+today()+'.sqlite';a.click()}
+/* ---------- forms ---------- */
+const refRows=(en,t,cur)=>{let rs=q(`select * from ${t}`);if(en==='custodies'&&t==='items')rs=rs.filter(x=>x.status==='متاح'||x.id==cur);return rs};
+function inp(en,f,v){const[k,l,t,rq,o]=f;
+if(t==='area')return `<textarea name="${k}" rows="3">${esc(v)}</textarea>`;
+if(t==='sel'||t==='ref'){const rs=t==='ref'?refRows(en,o,v).map(x=>[x.id,x.name]):o.map(x=>[x,x]),cur=(rs.find(x=>x[0]==v)||(t==='sel'?rs[0]:[0,'']))[1];
+return `<div class="pk"><select name="${k}" data-ref="${t==='ref'?o:''}" data-en="${en}" data-rq="${rq?1:0}">${t==='ref'?'<option value="">—</option>':''}${rs.map(x=>`<option value="${esc(x[0])}" ${x[0]==v||(t==='sel'&&v==null&&x===rs[0])?'selected':''}>${esc(x[1])}</option>`).join('')}</select><button type="button" class="pkb" onclick="pick(this)"><span class="${cur?'':'ph0'}">${esc(cur)||'اختر...'}</span>${ic('M6 9l6 6 6-6')}</button></div>`}
+return `<input name="${k}" type="${t}" value="${esc(v)}">`}
+const xfill=(cid,d={})=>{const c=q('select fields from categories where id=?',[cid])[0];$('#xf').innerHTML=(c&&c.fields?c.fields.split('\n').filter(Boolean):[]).map(n=>`<label class="f">${esc(n)}<input data-n="${esc(n)}" value="${esc(d[n]||'')}"></label>`).join('')};
+const addAcc=(n='',qy=1,rt=0)=>{const d=document.createElement('div');d.className='ar';d.innerHTML=`<input placeholder="اسم الملحق" value="${esc(n)}"><input type="number" min="1" value="${qy}"><label class="m"><input type="checkbox" ${rt?'checked':''}> أُعيد</label><button type="button" class="gh r" style="padding:2px 8px;margin:0" onclick="this.parentNode.remove()">×</button>`;$('#acc').append(d)};
+function modal(title,body,ok){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md" role="dialog"><header><span class="mi">${MI}</span><div class="mt"><b>${title}</b><span>${MS}</span></div><button onclick="this.closest('.ov').remove()" aria-label="إغلاق">×</button></header><form>${body}</form><footer><button class="pb" id="mk">حفظ</button><button class="gh r" onclick="this.closest('.ov').remove()">إلغاء</button></footer></div>`;document.body.append(o);o.onmousedown=ev=>{if(ev.target===o)o.remove()};o.querySelector('#mk').onclick=()=>{if(ok(o.querySelector('form'))!==false)o.remove()};return o}
+function openForm(en,id,pre={},after){const e=E[en],def=en==='custodies'?{status:'سارية',start_date:today()}:{};
+const r={...def,...(id?q(`select * from ${en} where id=?`,[id])[0]:{}),...pre};
+let h=e.f.map(f=>sc(en,f[0])+`<label class="f${f[2]==='area'?' w':''}"><span>${f[1]}${f[3]?'<i class="rq"> *</i>':''}</span>${inp(en,f,r[f[0]])}</label>`).join('');
+if(en==='items')h+='<div id="xf"></div>';
+if(en==='custodies')h+='<h4 class="sc">الملحقات</h4><div class="f w">الملحقات المرفقة مع العهدة<div id="acc"></div><button type="button" class="gh" onclick="addAcc()">+ إضافة ملحق</button></div>';
+if(en==='items'||en==='custodies')h+='<h4 class="sc">الصورة</h4><div class="f w">صورة (اختياري)<input type="file" accept="image/*" id="ph"><img id="pv" alt="" style="max-width:100%;border-radius:10px;display:none"></div>';
+MI=ico(en);MS=e.t;
+modal((id?'تعديل ':'إضافة ')+e.s,h,fm=>{const fd=Object.fromEntries(new FormData(fm));
+for(const f of e.f)if(f[3]&&!fd[f[0]]){toast('أكمل الحقول المطلوبة (*)');return false}
+const ks=e.f.map(f=>f[0]),vs=ks.map(k=>fd[k]===''?null:fd[k]);
+if(en==='items'){ks.push('data');vs.push(JSON.stringify(Object.fromEntries([...fm.querySelectorAll('[data-n]')].map(i=>[i.dataset.n,i.value]))))}
+if(en==='items'||en==='custodies'){ks.push('photo');vs.push(PH||null)}
+const old=en==='custodies'&&id?q('select item_id from custodies where id=?',[id])[0].item_id:0;
+let cid=id;if(id)run(`update ${en} set ${ks.map(k=>k+'=?').join(',')} where id=?`,[...vs,id]);else{run(`insert into ${en}(${ks}) values(${ks.map(()=>'?')})`,vs);cid=q('select last_insert_rowid() r')[0].r}
+if(en==='custodies'){db.run('delete from accessories where custody_id=?',[cid]);fm.querySelectorAll('.ar').forEach(d=>{const i=d.querySelectorAll('input');if(i[0].value.trim())db.run('insert into accessories(custody_id,name,qty,returned) values(?,?,?,?)',[cid,i[0].value.trim(),+i[1].value||1,i[2].checked?1:0])});
+if(old&&old!=fd.item_id)db.run("update items set status='متاح' where id=?",[old]);db.run('update items set status=? where id=?',[fd.status==='سارية'?'في العهدة':'متاح',fd.item_id])}
+persist();render();if(after)after(cid)});
+if(en==='items'||en==='custodies'){PH=r.photo||'';const pv=$('#pv');if(PH){pv.src=PH;pv.style.display='block'}$('#ph').onchange=async ev=>{if(ev.target.files[0]){PH=await rz(ev.target.files[0]);pv.src=PH;pv.style.display='block'}}}
+if(en==='items'){const s=document.querySelector('[name=category_id]');const d=r.data?JSON.parse(r.data):{};xfill(s.value,d);s.onchange=()=>xfill(s.value)}
+if(en==='custodies'&&id)q('select * from accessories where custody_id=?',[id]).forEach(a=>addAcc(a.name,a.qty,a.returned))}
+function del(en,id){if(!confirm('تأكيد الحذف؟'))return;
+const u={garages:['items','garage_id'],categories:['items','category_id'],items:['custodies','item_id'],drivers:['custodies','driver_id']}[en];
+if(u&&q(`select 1 from ${u[0]} where ${u[1]}=? limit 1`,[id]).length)return toast('لا يمكن الحذف: العنصر مرتبط بسجلات أخرى');
+if(en==='custodies'){const c=q('select item_id,status from custodies where id=?',[id])[0];if(c.status==='سارية')db.run("update items set status='متاح' where id=?",[c.item_id]);db.run('delete from accessories where custody_id=?',[id])}
+run(`delete from ${en} where id=?`,[id]);render()}
+function choose(sl,v){const t=sl.dataset.ref;if(![...sl.options].some(x=>x.value==v))sl.add(new Option(t?lab(t,v):v,v));sl.value=v;const sp=sl.parentNode.querySelector('.pkb span'),txt=v===''?'':sl.selectedOptions[0].textContent;sp.textContent=txt||'اختر...';sp.className=txt?'':'ph0';sl.dispatchEvent(new Event('change'))}
+function pick(b){const sl=b.parentNode.querySelector('select'),t=sl.dataset.ref,en=sl.dataset.en,rq=sl.dataset.rq==='1',ti=b.closest('.f').firstElementChild.textContent.replace('*','').trim(),PS=6;let pg=0,qr='';
+const data=()=>{let a=t?refRows(en,t,sl.value).map(x=>[String(x.id),x.name]):[...sl.options].map(x=>[x.value,x.textContent]);if(t&&!rq)a.unshift(['','بدون اختيار']);return qr?a.filter(x=>x[0]!==''&&String(x[1]).includes(qr)):a};
+const o=document.createElement('div');o.className='ov pv';const $i=x=>o.querySelector(x);
+o.innerHTML=`<div class="md pm" role="dialog"><header><span class="mi">${ic('M4 6h16M4 12h16M4 18h10')}</span><div class="mt"><b>اختر ${esc(ti)}</b><span id="pc"></span></div><button type="button" id="px0" aria-label="إغلاق">×</button></header><div class="ps"><input type="search" id="pq" placeholder="ابحث..." autocomplete="off">${t&&t!=='items'?`<button type="button" class="pb" id="pa">${ic('M12 5v14M5 12h14')} إضافة</button>`:''}</div><ul class="pl"></ul><footer class="pg2"><button type="button" id="pp" class="gh">السابق</button><span id="pn"></span><button type="button" id="px" class="gh">التالي</button></footer></div>`;
+const draw=()=>{const a=data(),n=Math.max(1,Math.ceil(a.length/PS));pg=Math.min(pg,n-1);
+$i('.pl').innerHTML=a.slice(pg*PS,pg*PS+PS).map((x,i)=>`<li class="${x[0]==sl.value?'on':''}" data-v="${esc(x[0])}"><i>${x[0]===''?'':pg*PS+i+1-(t&&!rq&&!qr?1:0)}</i><span>${esc(x[1])}</span>${x[0]==sl.value?ic('M5 12l5 5 9-10'):''}</li>`).join('')||'<li class="em0">لا توجد نتائج</li>';
+$i('#pc').textContent=(a.length-(t&&!rq&&!qr?1:0))+' خيار';$i('.pg2').hidden=n<2;$i('#pn').textContent=`صفحة ${pg+1} من ${n}`;$i('#pp').disabled=pg===0;$i('#px').disabled=pg>=n-1};
+$i('.pl').onclick=e=>{const li=e.target.closest('li[data-v]');if(li){choose(sl,li.dataset.v);o.remove()}};
+$i('#pq').oninput=e=>{qr=e.target.value.trim();pg=0;draw()};$i('#pp').onclick=()=>{pg--;draw()};$i('#px').onclick=()=>{pg++;draw()};$i('#px0').onclick=()=>o.remove();
+if($i('#pa'))$i('#pa').onclick=()=>openForm(t,null,{},cid=>{choose(sl,String(cid));o.remove()});
+o.onmousedown=e=>{if(e.target===o)o.remove()};document.body.append(o);draw();if(window.matchMedia&&matchMedia('(pointer:fine)').matches)$i('#pq').focus()}
+/* ---------- photos & print ---------- */
+let PH='',MI='',MS='';
+const SEC={'custodies.item_id':'العهدة والسائق','custodies.start_date':'المواعيد','custodies.status':'الحالة والموقع','items.category_id':'بيانات أساسية','items.status':'الحالة والموقع','drivers.phone':'بيانات التواصل','garages.status':'الحالة'};
+const sc=(en,k)=>SEC[en+'.'+k]?`<h4 class="sc">${SEC[en+'.'+k]}</h4>`:'';
+const rz=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(f)});
+function printRec(id){const c=q('select * from custodies where id=?',[id])[0],it=q('select * from items where id=?',[c.item_id])[0]||{},dr=q('select * from drivers where id=?',[c.driver_id])[0]||{},ac=q('select * from accessories where custody_id=?',[id]),d=it.data?JSON.parse(it.data):{};
+const r=(a,b)=>`<tr><th>${a}</th><td>${esc(b)||'—'}</td></tr>`,ph=c.photo||it.photo;
+$('#pr').innerHTML=`<h1 style="text-align:center">محضر ${c.status==='معادة'?'إعادة':'تسليم'} عهدة رقم ${c.id}</h1><table class="rt">${r('العهدة',it.name)}${r('التصنيف',lab('categories',it.category_id))}${r('الرمز / الرقم',it.code)}${Object.entries(d).filter(x=>x[1]).map(x=>r(x[0],x[1])).join('')}${r('الجراج',lab('garages',it.garage_id))}${r('السائق',dr.name)}${r('الهاتف',dr.phone)}${r('رقم الهوية',dr.id_no)}${r('رقم الرخصة',dr.license_no)}${r('الجهة',c.entity)}${r('تاريخ التسليم',c.start_date)}${r('موعد الإعادة',c.due_date)}${r('تاريخ الإعادة الفعلي',c.return_date)}${r('حالة الجراج / الهنقر',c.garage_status)}${r('ملاحظات',c.notes)}</table><h3>الملحقات</h3>${ac.length?`<table class="rt"><tr><th>الملحق</th><th>الكمية</th><th>الحالة</th></tr>${ac.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.qty}</td><td>${a.returned?'أُعيد':'مسلَّم'}</td></tr>`).join('')}</table>`:'<p>لا توجد ملحقات.</p>'}${ph?`<img src="${ph}" alt="" style="max-width:300px;margin-top:10px">`:''}<div style="display:flex;justify-content:space-around;margin-top:60px"><span>توقيع المُسلِّم: ................</span><span>توقيع المستلم: ................</span></div>`;window.print()}
+/* ---------- start ---------- */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=[...document.querySelectorAll('.ov')].pop();if(l)l.remove()}});
+theme();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot().finally(()=>setTimeout(()=>{$('#sp').style.opacity=0;setTimeout(()=>$('#sp').remove(),400)},700));
+</script></body></html>
