@@ -351,7 +351,7 @@ if(m){const en={I:'items',D:'drivers',C:'custodies'}[m[1].toUpperCase()];if(m[3]
 let r=q('select id from items where code=? limit 1',[t])[0];if(r)return showRec('items',r.id);
 r=q('select id from drivers where id_no=? or license_no=? limit 1',[t,t])[0];if(r)return showRec('drivers',r.id);toast('لم يتم العثور على سجل مطابق')}
 async function scanner(){const o=document.createElement('div');o.className='ov';
-o.innerHTML=`<div class="md" style="width:min(520px,100%)"><header><span class="mi">${ico('scan')}</span><div class="mt"><b>مسح الرمز</b><span>وجّه الكاميرا نحو رمز QR</span></div><button type="button" id="sx" aria-label="إغلاق">×</button></header><div class="ib"><div class="vw"><video id="sv" playsinline muted autoplay></video><i class="fr"></i></div><div id="se" class="m">جارٍ تشغيل الكاميرا...</div><div class="shr"><button type="button" class="gh" id="sw">تبديل الكاميرا</button><label class="gh" style="cursor:pointer">مسح من صورة<input type="file" id="sf" accept="image/*" capture="environment" hidden></label></div><input id="si" placeholder="أو اكتب الرمز / امسحه بقارئ باركود ثم Enter" autocomplete="off"></div></div>`;
+o.innerHTML=`<div class="md" style="width:min(520px,100%)"><header><span class="mi">${ico('scan')}</span><div class="mt"><b>مسح الرمز</b><span>وجّه الكاميرا نحو رمز QR</span></div><button type="button" id="sx" aria-label="إغلاق">×</button></header><div class="ib"><div class="vw"><video id="sv" playsinline muted autoplay></video><i class="fr"></i></div><div id="se" class="m">جارٍ تشغيل الكاميرا...</div><div class="shr"><label class="gh" style="cursor:pointer;border-color:var(--a);color:var(--a)">اختيار من صور الجهاز<input type="file" id="sf" accept="image/*" hidden></label><label class="gh" style="cursor:pointer">التقاط صورة<input type="file" id="sc" accept="image/*" capture="environment" hidden></label><button type="button" class="gh" id="sw">تبديل الكاميرا</button></div><div class="m" style="font-size:12.5px">يمكنك أيضاً لصق صورة (Ctrl+V) أو سحبها وإفلاتها داخل هذه النافذة.</div><input id="si" placeholder="أو اكتب الرمز / امسحه بقارئ باركود ثم Enter" autocomplete="off"></div></div>`;
 document.body.append(o);
 const $i=q=>o.querySelector(q),v=$i('#sv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),msg=t=>{$i('#se').textContent=t};
 let st=null,on=1,fm='environment',gen=0,det=null;try{if(window.BarcodeDetector)det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
@@ -366,7 +366,13 @@ if(!on||my!==gen){stopCam();return}v.muted=true;v.srcObject=st;await v.play();$i
 catch(e){$i('.vw').hidden=true;msg(em(e)+' يمكنك المسح من صورة أو كتابة الرمز.')}}
 $i('#sx').onclick=stop;o.onmousedown=e=>{if(e.target===o)stop()};
 $i('#sw').onclick=()=>{fm=fm==='environment'?'user':'environment';begin()};
-$i('#sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('جارٍ قراءة الصورة...');try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height));c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);x.drawImage(bm,0,0,c.width,c.height);if(!done(await dec()))msg('لم يتم العثور على رمز QR في الصورة، قرّب الرمز وتجنب الانعكاس ثم حاول مجدداً.')}catch(err){msg('تعذّر قراءة الصورة.')}};
+const readImg=async f=>{if(!f)return;msg('جارٍ قراءة الصورة...');try{let bm;try{bm=await createImageBitmap(f)}catch(e){bm=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=URL.createObjectURL(f)})}
+const W=bm.width||bm.naturalWidth,H=bm.height||bm.naturalHeight,seen=new Set();
+for(const mx of[1600,2400,900,500]){const k=Math.min(1,mx/Math.max(W,H)),w2=Math.max(1,Math.round(W*k)),h2=Math.max(1,Math.round(H*k));if(seen.has(w2+'x'+h2))continue;seen.add(w2+'x'+h2);c.width=w2;c.height=h2;x.drawImage(bm,0,0,w2,h2);if(done(await dec()))return}
+msg('لم يتم العثور على رمز QR في الصورة، تأكد أن الرمز واضح وكامل داخل الصورة.')}catch(err){msg('تعذّر قراءة الصورة، جرّب صورة بصيغة JPG أو PNG.')}};
+$i('#sf').onchange=$i('#sc').onchange=async e=>{const f=e.target.files[0];await readImg(f);try{e.target.value=''}catch(err){}};
+o.addEventListener('paste',e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])][0];if(f)readImg(f)});
+o.addEventListener('dragover',e=>e.preventDefault());o.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)readImg(f)});
 const si=$i('#si');si.onkeydown=e=>{if(e.key==='Enter'&&si.value.trim())done(si.value.trim())};
 if(window.matchMedia&&matchMedia('(pointer:fine)').matches)si.focus();
 begin()}
